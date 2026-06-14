@@ -5,7 +5,7 @@ Autonomous AI-powered shopping recommendation agent. Given a natural language qu
 scrapes live product data from Amazon, Flipkart, Croma, Reliance Digital, and IKEA using
 Playwright, normalizes and stores the results, then uses Claude again to compare and rank
 products, returning a best/budget/premium recommendation with a full comparison table.
-
+                                  
 ## Architecture
 
 ```

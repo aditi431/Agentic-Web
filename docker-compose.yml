@@ -4,7 +4,7 @@ services:
   mongodb:
     image: mongo:7
     container_name: shopping_agent_mongo
-    restart: unless-stopped
+    restart: unless-stopped                  
     ports:
       - "27017:27017"
     volumes:
