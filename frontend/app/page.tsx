@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ShoppingBag, AlertCircle } from "lucide-react";
+import { useMemo, useState, useEffect } from "react";
+import { ShoppingBag, AlertCircle, Sun, Moon } from "lucide-react";
 import SearchBar from "@/components/SearchBar";
 import FiltersPanel from "@/components/FiltersPanel";
 import ProductCard from "@/components/ProductCard";
@@ -20,6 +20,31 @@ export default function Home() {
   const [budget, setBudget] = useState(200000);
   const [minRating, setMinRating] = useState(0);
   const [selectedSources, setSelectedSources] = useState<string[]>([]);
+  const [darkMode, setDarkMode] = useState(false);
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem("theme");
+    const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    if (savedTheme === "dark" || (!savedTheme && systemPrefersDark)) {
+      setDarkMode(true);
+      document.documentElement.classList.add("dark");
+    } else {
+      setDarkMode(false);
+      document.documentElement.classList.remove("dark");
+    }
+  }, []);
+
+  const toggleDarkMode = () => {
+    const nextMode = !darkMode;
+    setDarkMode(nextMode);
+    if (nextMode) {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("theme", "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("theme", "light");
+    }
+  };
 
   const handleSearch = async (query: string) => {
     setLoading(true);
@@ -69,16 +94,25 @@ export default function Home() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <header className="mb-8 flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-600 text-white">
-          <ShoppingBag className="h-6 w-6" />
+      <header className="mb-8 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-600 text-white">
+            <ShoppingBag className="h-6 w-6" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">AI Shopping Agent</h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              Tell me what you need, and I&apos;ll search the web and find the best deals for you.
+            </p>
+          </div>
         </div>
-        <div>
-          <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">AI Shopping Agent</h1>
-          <p className="text-sm text-slate-500">
-            Tell me what you need, and I&apos;ll search the web and find the best deals for you.
-          </p>
-        </div>
+        <button
+          onClick={toggleDarkMode}
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+          aria-label="Toggle theme"
+        >
+          {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+        </button>
       </header>
 
       <div className="mb-8">
@@ -86,15 +120,15 @@ export default function Home() {
       </div>
 
       {error && (
-        <div className="mb-6 flex items-center gap-2 rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">
+        <div className="mb-6 flex items-center gap-2 rounded-2xl border border-red-100 bg-red-50 dark:border-red-900/30 dark:bg-red-950/20 p-4 text-sm text-red-700 dark:text-red-400">
           <AlertCircle className="h-5 w-5" />
           {error}
         </div>
       )}
 
       {loading && (
-        <div className="flex flex-col items-center justify-center gap-3 py-20 text-slate-500">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-brand-100 border-t-brand-600" />
+        <div className="flex flex-col items-center justify-center gap-3 py-20 text-slate-500 dark:text-slate-400">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-brand-100 border-t-brand-600 dark:border-brand-950 dark:border-t-brand-500" />
           <p className="text-sm">
             Searching Amazon, Flipkart, Croma and more — this can take a minute...
           </p>
@@ -108,7 +142,7 @@ export default function Home() {
           </section>
 
           <section>
-            <h2 className="mb-3 text-lg font-semibold text-slate-900">Top Recommendations</h2>
+            <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-slate-100">Top Recommendations</h2>
             <RecommendationSummary
               bestChoice={result.recommendation.best_choice}
               budgetChoice={result.recommendation.budget_choice}
@@ -131,11 +165,11 @@ export default function Home() {
             </div>
 
             <div className="lg:col-span-3">
-              <h2 className="mb-3 text-lg font-semibold text-slate-900">
+              <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-slate-100">
                 Products ({filteredProducts.length})
               </h2>
               {filteredProducts.length === 0 ? (
-                <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+                <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
                   No products match your current filters.
                 </div>
               ) : (
@@ -154,7 +188,7 @@ export default function Home() {
 
           {result.recommendation.comparison_table.length > 0 && (
             <section>
-              <h2 className="mb-3 text-lg font-semibold text-slate-900">Comparison Table</h2>
+              <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-slate-100">Comparison Table</h2>
               <ComparisonTable rows={result.recommendation.comparison_table} />
             </section>
           )}
@@ -162,7 +196,7 @@ export default function Home() {
       )}
 
       {!loading && !result && !error && (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-200 py-20 text-center text-slate-400">
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-200 py-20 text-center text-slate-400 dark:border-slate-850 dark:text-slate-500">
           <ShoppingBag className="h-10 w-10" />
           <p className="text-sm">
             Start by typing a query above, e.g. &quot;Best laptop under ₹50,000 for coding&quot;
